@@ -1,12 +1,23 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet, RouterLink } from '@angular/router';
+import { Component, signal, inject } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { TabsModule } from 'primeng/tabs';
+import { routes } from './app.routes';
 
 @Component({
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabsModule],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('my-app');
+  private readonly router = inject(Router);
+  protected readonly menuItems = routes.flatMap((route) => {
+    const label = route.data?.['menuLabel'];
+    
+    if(typeof route.path !== 'string' || typeof label !== 'string'){
+      return [];
+    }
+
+    return [{label, path: `/${route.path}`}];
+  })
 }
